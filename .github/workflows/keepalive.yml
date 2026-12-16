@@ -1,0 +1,38 @@
+# Supabase 免费项目连续 7 天没有访问会被暂停。
+# 这个任务每天访问一次数据库，让项目保持活跃。
+# 需要在仓库 Settings → Secrets and variables → Actions → Variables 里
+# 设置 SUPABASE_URL 和 SUPABASE_KEY（publishable key，本来就是公开的）。
+name: Supabase 保活
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # 每天 UTC 03:17（北京时间 11:17）
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 访问一次数据库
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "没有设置 SUPABASE_URL / SUPABASE_KEY 仓库变量，跳过。"
+            exit 0
+          fi
+          curl -fsS -m 30 -X POST "$SUPABASE_URL/rest/v1/rpc/pixel_get_board" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}' -o /dev/null -w "HTTP %{http_code}\n"
+
+      # 公开仓库 60 天没有提交时，GitHub 会自动停用定时任务；这里每次重新启用一下。
+      - name: 保持这个定时任务不被停用
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable" || true

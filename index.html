@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>像素墙</title>
+<meta name="description" content="一块大家共用的 256×256 像素画布。每人每 20 秒放一格，一起慢慢拼出一幅画。">
+<meta name="theme-color" content="#24614f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23ff4545'/%3E%3Crect x='2' width='2' height='2' fill='%23ffd23f'/%3E%3Crect y='2' width='2' height='2' fill='%232e5bdc'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%232e8b45'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header class="bar">
+  <h1><span class="logo" aria-hidden="true"></span>像素墙</h1>
+  <span id="online" class="pill">连接中…</span>
+  <span class="spacer"></span>
+  <button id="nameBtn" class="name" type="button" title="改名字">…</button>
+</header>
+
+<main id="view" tabindex="0" aria-label="画布。拖动平移，滚轮或双指缩放，点一下选中一格，方向键移动选中的格子，回车放置。">
+  <div id="stage"><canvas id="board" width="256" height="256"></canvas></div>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <div id="cursors" aria-hidden="true"></div>
+  <p id="banner" class="banner" hidden></p>
+  <div class="zoom">
+    <button id="zin" type="button" aria-label="放大">+</button>
+    <button id="zout" type="button" aria-label="缩小">−</button>
+    <button id="zfit" type="button" aria-label="看全图">全图</button>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<footer class="dock">
+  <div class="info">
+    <span id="coord">点一格选中它</span>
+    <span id="who"></span>
+  </div>
+  <div id="palette" role="radiogroup" aria-label="颜色"></div>
+  <button id="place" type="button" disabled>先点一格</button>
+</footer>
+
+<div id="nameDlg" class="dlg" hidden>
+  <form id="nameForm" class="card" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <h2 id="nameTitle">你的名字</h2>
+    <p>别人会在你的光标旁边，和“这一格是谁画的”里看到它。</p>
+    <input id="nameInput" maxlength="16" autocomplete="off" required>
+    <div class="row">
+      <button type="button" id="nameCancel">取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
